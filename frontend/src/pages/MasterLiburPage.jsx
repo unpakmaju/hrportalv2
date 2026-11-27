@@ -11,9 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Globe,
-  Zap,
   RefreshCw,
-  Sparkles,
   Link
 } from 'lucide-react';
 import { apiClient } from '../api/client';
@@ -225,7 +223,7 @@ export const MasterLiburPage = () => {
         <div style={{ flex: 1, minWidth: '280px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff' }}>
-              <Zap size={16} />
+              <RefreshCw size={16} />
             </div>
             <span style={{ fontSize: '0.775rem', fontWeight: 800, color: '#047857', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Sistem Terintegrasi API Otomatis
@@ -315,7 +313,7 @@ export const MasterLiburPage = () => {
                     </td>
 
                     <td style={{ padding: '14px 16px', color: '#111827', fontWeight: 600 }}>
-                      📅 {formatIndonesianDate(item.tanggal || item.date)}
+                      {formatIndonesianDate(item.tanggal || item.date)}
                     </td>
 
                     <td style={{ padding: '14px 16px', color: '#6b7280' }}>

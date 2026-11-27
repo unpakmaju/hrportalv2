@@ -736,7 +736,7 @@ export const CutiPage = () => {
                       </div>
 
                       <div style={{ fontSize: '0.825rem', color: '#7c3aed', fontWeight: 700, marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>📅 {formatIndonesianDateRange(item.tanggal_mulai || item.tanggal, item.tanggal_selesai || item.tanggal_akhir || item.tanggal_mulai || item.tanggal, false)}</span>
+                        <span>{formatIndonesianDateRange(item.tanggal_mulai || item.tanggal, item.tanggal_selesai || item.tanggal_akhir || item.tanggal_mulai || item.tanggal, false)}</span>
                         <span style={{ background: '#f3e8ff', color: '#7c3aed', padding: '3px 10px', borderRadius: '16px', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
                           <Clock size={12} />
                           <span>{duration} Hari</span>
@@ -924,7 +924,7 @@ export const CutiPage = () => {
                 Jenis: {getJenisCutiName(selectedCutiForReject)} ({selectedCutiForReject.jumlah_hari || calculateDurationDays(selectedCutiForReject.tanggal_mulai, selectedCutiForReject.tanggal_selesai)} Hari)
               </div>
               <div style={{ fontSize: '0.825rem', color: '#991b1b', marginTop: '4px', fontWeight: 500 }}>
-                📅 Tanggal: {formatIndonesianDateRange(selectedCutiForReject.tanggal_mulai, selectedCutiForReject.tanggal_selesai, false)}
+                Tanggal: {formatIndonesianDateRange(selectedCutiForReject.tanggal_mulai, selectedCutiForReject.tanggal_selesai, false)}
               </div>
             </div>
 

@@ -21,13 +21,11 @@ import {
   FileText,
   ClipboardList,
   CheckSquare,
-  Sparkles,
   ChevronRight,
   Wifi,
   WifiOff,
   Activity,
   Gauge,
-  Zap,
   Coffee,
   AlertTriangle,
   Timer,
@@ -245,21 +243,21 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
     ],
     // 2. Trouble di Sisi PENGGUNA: Offline Total / Internet Terputus
     offline: [
-      'Morty! *burp* Kamu cabut colokan router atau paket datamu habis?! Kita offline total! Jangan harap presensi tembus pakai telepati batin! 🔌',
-      'Bagus sekali Morty, offline total. Sekarang kamu mau presensi pakai sinyal morse? Cek kuota atau aktifkan Wi-Fi kamu sebelum portalnya tertutup! 🛑',
-      'Matrix-nya putus, Morty! Kamu sekarang terdampar di dimensi offline tanpa kuota. Coba cek mode pesawat di HP kamu sebelum panik! 📡',
-      'Wubba Lubba Dub Dub! Koneksi internetmu lenyap ditelan void antardimensi! Cepat periksa router atau paket data sebelum jam absen berakhir! 🛸',
-      'Morty, kamu tidak bisa menyalahkan portal HR kalau perangkatmu sendiri tidak ada sinyal! Keluar dari ruangan tertutup atau aktifkan koneksimu sekarang! 📶',
-      'Tenang Morty, jangan panik dulu... *burp* Cek sambungan Wi-Fi atau paket datamu. Sinyalmu sedang bermasalah atau kuotanya habis tak bersisa?! 🔌',
-      'Morty, kamu mau presensi di dimensi nyata tapi internetmu ada di dimensi gaib! Sambungkan lagi koneksimu sebelum Rick pusing! 🧪',
-      'Di semesta lain alien sudah pakai transmisi kuantum antargalaksi, Morty! Sedangkan kamu di bumi lupa menyalakan paket data! Ayo aktifkan dulu! ⚡',
+      'Morty! *burp* Kamu cabut colokan router atau paket datamu habis?! Kita offline total! Jangan harap presensi tembus pakai telepati batin!',
+      'Bagus sekali Morty, offline total. Sekarang kamu mau presensi pakai sinyal morse? Cek kuota atau aktifkan Wi-Fi kamu sebelum portalnya tertutup!',
+      'Matrix-nya putus, Morty! Kamu sekarang terdampar di dimensi offline tanpa kuota. Coba cek mode pesawat di HP kamu sebelum panik!',
+      'Wubba Lubba Dub Dub! Koneksi internetmu lenyap ditelan void antardimensi! Cepat periksa router atau paket data sebelum jam absen berakhir!',
+      'Morty, kamu tidak bisa menyalahkan portal HR kalau perangkatmu sendiri tidak ada sinyal! Keluar dari ruangan tertutup atau aktifkan koneksimu sekarang!',
+      'Tenang Morty, jangan panik dulu... *burp* Cek sambungan Wi-Fi atau paket datamu. Sinyalmu sedang bermasalah atau kuotanya habis tak bersisa?!',
+      'Morty, kamu mau presensi di dimensi nyata tapi internetmu ada di dimensi gaib! Sambungkan lagi koneksimu sebelum Rick pusing!',
+      'Di semesta lain alien sudah pakai transmisi kuantum antargalaksi, Morty! Sedangkan kamu di bumi lupa menyalakan paket data! Ayo aktifkan dulu!',
     ],
     // 3. Jaringan Cepat & Stabil (Pengguna Prima)
     fast: [
-      'Boom! Wubba Lubba Dub Dub! Koneksi multiverse level dewa ({ping}ms / {speed} Mbps)! Secepat portal gun nembus dimensi C-137! ⚡🚀',
-      'Akhirnya kamu pakai koneksi yang prima, Morty! Ping {ping}ms! Data terkirim secepat kecepatan cahaya, dewan Rick bangga! 🏎️💨',
-      'Wusss! {speed} Mbps tanpa kompromi! Server HR Portal takluk dalam satu detik. Sekarang presensi sebelum dimensi ini glitch! 🧪✨',
-      'Koneksi galaktik terdeteksi ({ping}ms)! Presensi mulus tanpa hambatan ruang dan waktu, kerja bagus Morty! 🌟',
+      'Boom! Wubba Lubba Dub Dub! Koneksi multiverse level dewa ({ping}ms / {speed} Mbps)! Secepat portal gun nembus dimensi C-137!',
+      'Akhirnya kamu pakai koneksi yang prima, Morty! Ping {ping}ms! Data terkirim secepat kecepatan cahaya, dewan Rick bangga!',
+      'Wusss! {speed} Mbps tanpa kompromi! Server HR Portal takluk dalam satu detik. Sekarang presensi sebelum dimensi ini glitch!',
+      'Koneksi galaktik terdeteksi ({ping}ms)! Presensi mulus tanpa hambatan ruang dan waktu, kerja bagus Morty!',
     ],
     // 4. Trouble di Sisi DEVELOPER: Beberapa API Gagal (Internet Pengguna Aman & Online)
     // Sesuai aturan: Tidak terpengaruh koneksi jaringan pengguna, murni mengkritik server/backend code!
@@ -1856,7 +1854,7 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
           </div>
 
           <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.03em' }}>
-            Selamat Datang, {user?.name || 'ADAM FURQON'} 👋
+            Selamat Datang, {user?.name || 'ADAM FURQON'}
           </h1>
           <p style={{ fontSize: '0.9rem', color: '#64748b', marginTop: '4px' }}>
             Portal Mandiri {userRole.toUpperCase()} — Presensi Real-Time, Pengajuan Cuti/Izin/SPPD &amp; Slip Gaji.
@@ -2429,7 +2427,7 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
               {formatDigitalTime(currentTime)}
             </div>
             <div style={{ fontSize: '0.875rem', color: '#64748b', marginTop: '6px', fontWeight: 600 }}>
-              📅 {formatTodayDate(currentTime)}
+              {formatTodayDate(currentTime)}
             </div>
           </div>
 
@@ -2570,8 +2568,8 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
                       animation: 'fadeIn 0.25s ease',
                     }}
                   >
-                    <div style={{ fontSize: '1.35rem', lineHeight: 1 }}>
-                      {!networkInfo.online ? '🔌' : fetchElapsed >= 5 ? '🧪' : '🛸'}
+                    <div style={{ display: 'flex', alignItems: 'center', paddingTop: '2px', flexShrink: 0 }}>
+                      {!networkInfo.online ? <WifiOff size={18} color="#991b1b" /> : <AlertTriangle size={18} color="#b45309" />}
                     </div>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
@@ -2652,8 +2650,8 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
                         textAlign: 'left',
                       }}
                     >
-                      <div style={{ fontSize: '1.25rem', lineHeight: 1 }}>
-                        {isPresensiNetworkErr ? '🔌' : '🧪'}
+                      <div style={{ display: 'flex', alignItems: 'center', paddingTop: '2px', flexShrink: 0 }}>
+                        {isPresensiNetworkErr ? <WifiOff size={16} color="#991b1b" /> : <AlertCircle size={16} color="#9f1239" />}
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
@@ -2840,12 +2838,12 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
                     />
                     <strong style={{ fontSize: '0.75rem', color: '#0f172a' }}>
                       {!networkInfo.online
-                        ? 'Offline (Terputus 🔌)'
+                        ? 'Offline (Terputus)'
                         : networkInfo.quality === 'poor'
-                        ? 'Jaringan Lemot (Mode Keong 🐌)'
+                        ? 'Jaringan Lambat'
                         : networkInfo.quality === 'fair'
                         ? 'Jaringan Cukup'
-                        : 'Koneksi Prima ⚡'}
+                        : 'Koneksi Prima'}
                     </strong>
                   </div>
 
@@ -2915,7 +2913,6 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
                       }}
                     >
                       <span>
-                        {isOffline ? '🔌' : isDevError ? '🧪' : '🐌'}{' '}
                         <strong>{roastTitle}</strong> &quot;{displayedRoast}&quot;
                       </span>
                     </div>
@@ -3198,7 +3195,7 @@ export const DashboardPage = ({ onNavigate, globalPeriodType = 'cutoff', onPerio
                       </span>
                       {fetchElapsed >= 4 && (
                         <span style={{ fontSize: '0.78rem', color: '#d97706', maxWidth: '480px', fontStyle: 'italic', marginTop: '2px' }}>
-                          💬 {roastMessage}
+                          {roastMessage}
                         </span>
                       )}
                     </div>

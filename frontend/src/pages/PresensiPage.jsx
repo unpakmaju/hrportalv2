@@ -7,7 +7,6 @@ import {
   LogIn, 
   LogOut, 
   Calendar, 
-  Sparkles,
   Search,
   Filter,
   FileText,

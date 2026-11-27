@@ -623,7 +623,7 @@ export const IzinPage = () => {
                       </Badge>
                     </div>
                     <div style={{ fontSize: '0.825rem', color: '#0284c7', fontWeight: 700, marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>📅 {formatIndonesianDateRange(item.tanggal_pengajuan || item.tanggal, item.tanggal_pengajuan || item.tanggal, false)}</span>
+                      <span>{formatIndonesianDateRange(item.tanggal_pengajuan || item.tanggal, item.tanggal_pengajuan || item.tanggal, false)}</span>
                       <span style={{ background: '#e0f2fe', color: '#0284c7', padding: '3px 10px', borderRadius: '16px', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
                         <Clock size={12} />
                         <span>1 Hari</span>
@@ -803,7 +803,7 @@ export const IzinPage = () => {
                 Keterangan: {selectedIzinForReject.tujuan || 'Izin Pegawai'} (1 Hari)
               </div>
               <div style={{ fontSize: '0.825rem', color: '#991b1b', marginTop: '4px', fontWeight: 500 }}>
-                📅 Tanggal: {formatIndonesianDate(selectedIzinForReject.tanggal_pengajuan || selectedIzinForReject.tanggal)}
+                Tanggal: {formatIndonesianDate(selectedIzinForReject.tanggal_pengajuan || selectedIzinForReject.tanggal)}
               </div>
             </div>
 

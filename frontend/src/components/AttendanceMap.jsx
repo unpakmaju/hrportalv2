@@ -249,7 +249,7 @@ export default function AttendanceMap({
     const popupContent = `
       <div style="font-family: inherit; font-size: 12px; line-height: 1.45; min-width: 170px; padding: 2px;">
         <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; color: ${inRange ? '#16a34a' : '#be123c'}; font-size: 13px;">
-          <span>${inRange ? '✓ Lokasi Valid' : '⚠️ Di Luar Area'}</span>
+          <span>${inRange ? 'Lokasi Valid' : 'Di Luar Area'}</span>
         </div>
         <div style="color: #0f172a; font-weight: 700; margin-top: 4px;">${ceremonyStatus.locationName}</div>
         <div style="color: #64748b; font-family: monospace; font-size: 11px; margin-top: 4px;">

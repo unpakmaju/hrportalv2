@@ -1305,7 +1305,7 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
                 NIP: {selectedCell.emp?.nip || '-'} &bull; Unit: {selectedCell.emp?.unit_kerja || selectedCell.emp?.unit || '-'}
               </div>
               <div style={{ fontSize: '0.825rem', fontWeight: 700, color: '#10b981', marginTop: '6px' }}>
-                📅 {formatIndonesianDate(selectedCell.dateStr)}
+                {formatIndonesianDate(selectedCell.dateStr)}
               </div>
             </div>
 

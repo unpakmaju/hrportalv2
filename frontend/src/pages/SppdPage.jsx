@@ -808,7 +808,7 @@ export const SppdPage = () => {
                             gap: '6px',
                           }}
                         >
-                          👤 {m.nama} {m.nip ? `(${m.nip})` : ''}
+                          {m.nama} {m.nip ? `(${m.nip})` : ''}
                           <button
                             type="button"
                             onClick={() => handleRemoveMember(i)}
@@ -889,7 +889,7 @@ export const SppdPage = () => {
                         </Badge>
                       </div>
                       <div style={{ fontSize: '0.825rem', color: '#4f46e5', fontWeight: 700, marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>✈️ {formatIndonesianDateRange(item.tanggal_berangkat || item.tanggal_mulai || item.tanggal, item.tanggal_kembali || item.tanggal_akhir || item.tanggal_selesai || item.tanggal_berangkat, false)}</span>
+                        <span>{formatIndonesianDateRange(item.tanggal_berangkat || item.tanggal_mulai || item.tanggal, item.tanggal_kembali || item.tanggal_akhir || item.tanggal_selesai || item.tanggal_berangkat, false)}</span>
                         <span style={{ background: '#e0e7ff', color: '#4338ca', padding: '3px 10px', borderRadius: '16px', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
                           <Clock size={12} />
                           <span>{duration} Hari</span>
@@ -912,7 +912,7 @@ export const SppdPage = () => {
                             initialVisible={2}
                             renderItem={(m, i) => (
                               <span key={i} style={{ padding: '3px 8px', borderRadius: '6px', background: '#e0e7ff', border: '1px solid #c7d2fe', color: '#3730a3', fontSize: '0.75rem', fontWeight: 600 }}>
-                                👤 {m.nama || m.name} {m.nip ? `(${m.nip})` : ''}
+                                {m.nama || m.name} {m.nip ? `(${m.nip})` : ''}
                               </span>
                             )}
                           />
@@ -954,7 +954,7 @@ export const SppdPage = () => {
                                   userSelect: 'none',
                                 }}
                               >
-                                📎 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
                               </span>
                             );
                           }}
@@ -1061,7 +1061,7 @@ export const SppdPage = () => {
                           initialVisible={2}
                           renderItem={(m, i) => (
                             <span key={i} style={{ padding: '3px 8px', borderRadius: '6px', background: '#e0e7ff', border: '1px solid #c7d2fe', color: '#3730a3', fontSize: '0.75rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
-                              👤 {m.nama || m.name} {m.nip ? `(${m.nip})` : ''}
+                              {m.nama || m.name} {m.nip ? `(${m.nip})` : ''}
                             </span>
                           )}
                         />
@@ -1109,7 +1109,7 @@ export const SppdPage = () => {
                                   userSelect: 'none',
                                 }}
                               >
-                                📎 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
                               </span>
                             );
                           }}
@@ -1190,7 +1190,7 @@ export const SppdPage = () => {
                 Tujuan: {selectedSppdForReject.tujuan || 'Perjalanan Dinas'} ({calculateDurationDays(selectedSppdForReject.tanggal_berangkat, selectedSppdForReject.tanggal_kembali)} Hari)
               </div>
               <div style={{ fontSize: '0.825rem', color: '#991b1b', marginTop: '4px', fontWeight: 500 }}>
-                📅 Tanggal: {formatIndonesianDateRange(selectedSppdForReject.tanggal_berangkat, selectedSppdForReject.tanggal_kembali, false)}
+                Tanggal: {formatIndonesianDateRange(selectedSppdForReject.tanggal_berangkat, selectedSppdForReject.tanggal_kembali, false)}
               </div>
             </div>
 
