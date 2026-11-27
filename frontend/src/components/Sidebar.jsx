@@ -63,23 +63,16 @@ export const Sidebar = ({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <div
+            <img
+              src="https://assets.unpak.ac.id/images/logo/logo-unpak.webp"
+              alt="Logo UNPAK"
               style={{
-                width: "32px",
-                height: "32px",
-                borderRadius: "8px",
-                backgroundColor: "#111827",
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 800,
-                fontSize: "0.85rem",
+                width: "34px",
+                height: "34px",
+                objectFit: "contain",
                 flexShrink: 0,
               }}
-            >
-              HR
-            </div>
+            />
             {!isCollapsed && (
               <span
                 style={{

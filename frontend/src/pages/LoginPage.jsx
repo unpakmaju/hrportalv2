@@ -245,21 +245,27 @@ export const LoginPage = () => {
         <div style={{ position: 'relative', marginBottom: '28px' }}>
           <div
             style={{
-              width: '80px',
-              height: '80px',
+              width: '84px',
+              height: '84px',
               borderRadius: '24px',
-              backgroundColor: '#0f172a',
-              color: '#ffffff',
+              backgroundColor: '#ffffff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontWeight: 900,
-              fontSize: '1.6rem',
-              letterSpacing: '-0.04em',
-              boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.25)',
+              padding: '10px',
+              border: '1px solid #e2e8f0',
+              boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.12)',
             }}
           >
-            UNPAK
+            <img
+              src="https://assets.unpak.ac.id/images/logo/logo-unpak.webp"
+              alt="Logo UNPAK"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+              }}
+            />
           </div>
 
           {/* Smooth Spinning Gradient Ring */}
