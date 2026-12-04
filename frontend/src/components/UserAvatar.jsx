@@ -4,8 +4,8 @@ import { RefreshCw } from 'lucide-react';
 /**
  * UserAvatar - Centralized SSO Google Workspace Avatar Component
  *
- * Mengambil foto profil Google Workspace dari Centralized Avatar API (api.id.unpak.ac.id)
- * melalui reverse proxy internal /api/avatar.
+ * Mengambil foto profil Google Workspace dari Centralized Avatar API
+ * (https://api-gadmin.unpak.ac.id/api/avatar).
  * Otomatis fallback ke SVG vektor / inisial jika foto belum terpasang di Google.
  */
 export const UserAvatar = ({
@@ -36,7 +36,7 @@ export const UserAvatar = ({
       params.append('refresh', '1');
       params.append('t', Date.now().toString());
     }
-    return `/api/avatar?${params.toString()}`;
+    return `https://api-gadmin.unpak.ac.id/api/avatar?${params.toString()}`;
   };
 
   const avatarUrl = buildAvatarUrl(refreshKey > 0);
