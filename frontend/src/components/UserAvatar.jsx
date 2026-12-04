@@ -5,7 +5,8 @@ import { RefreshCw } from 'lucide-react';
  * UserAvatar - Centralized SSO Google Workspace Avatar Component
  *
  * Mengambil foto profil Google Workspace dari Centralized Avatar API
- * (https://api-gadmin.unpak.ac.id/api/avatar).
+ * (https://api-gadmin.unpak.ac.id/api/avatar) melalui same-origin reverse proxy
+ * & server-side cache /api/avatar (tanpa perlu Local Network Access di browser).
  * Otomatis fallback ke SVG vektor / inisial jika foto belum terpasang di Google.
  */
 export const UserAvatar = ({
@@ -36,7 +37,7 @@ export const UserAvatar = ({
       params.append('refresh', '1');
       params.append('t', Date.now().toString());
     }
-    return `https://api-gadmin.unpak.ac.id/api/avatar?${params.toString()}`;
+    return `/api/avatar?${params.toString()}`;
   };
 
   const avatarUrl = buildAvatarUrl(refreshKey > 0);
