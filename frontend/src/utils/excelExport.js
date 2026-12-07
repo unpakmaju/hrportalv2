@@ -449,6 +449,27 @@ function extractCeremonyTime(record) {
 }
 
 /**
+ * Resolves employee category ('Dosen' or 'Tendik') from pegawais.type_pegawai (1=Dosen, 0=Tendik),
+ * falling back to item.type ('dosen'/'pegawai') and NIDN/Prodi when older API responses omit type_pegawai.
+ */
+export function getKaryawanType(item) {
+  const p = item?.pengguna || {};
+  const tp = p.type_pegawai !== undefined && p.type_pegawai !== null ? String(p.type_pegawai).trim() : '';
+  if (tp === '1') return 'Dosen';
+  if (tp === '0') return 'Tendik';
+
+  const rawType = String(item?.type || p.type || '').trim().toLowerCase();
+  if (rawType === 'dosen') return 'Dosen';
+  if (rawType === 'tendik' || rawType === 'pegawai') return 'Tendik';
+
+  const nidn = String(p.nidn || '').trim();
+  if (nidn && nidn !== '-' && nidn !== '0') return 'Dosen';
+  const prd = String(p.prodi || '').trim();
+  if (prd && prd !== '-') return 'Dosen';
+  return 'Tendik';
+}
+
+/**
  * Builds and downloads the focused matrix report (.xlsx) for the active tab (Presensi Reguler or Upacara)
  */
 export function exportLaporanPresensiXlsx({
@@ -555,7 +576,7 @@ export function exportLaporanPresensiXlsx({
       c.isRoutine ? 12 : Math.max(16, Math.min(32, String(c.shortLabel || '').length + 10))
     );
 
-    const upacaraColWidths = [6, 20, 32, 26, 22, 22, 14, ...dynamicColWidths];
+    const upacaraColWidths = [6, 20, 32, 26, 22, 22, 14, 14, ...dynamicColWidths];
 
     const dynamicHeaders = ceremonyCols.map((c) => ({
       v: c.isRoutine ? `${c.shortLabel} (${c.subLabel || selectedYear})` : `${c.shortLabel} (${c.subLabel || c.tanggal})`,
@@ -569,6 +590,7 @@ export function exportLaporanPresensiXlsx({
       { v: 'Unit Kerja', s: EXCEL_STYLES.HEADER_EMERALD },
       { v: 'Fakultas', s: EXCEL_STYLES.HEADER_EMERALD },
       { v: 'Prodi', s: EXCEL_STYLES.HEADER_EMERALD },
+      { v: 'Karyawan', s: EXCEL_STYLES.HEADER_EMERALD },
       { v: 'Total Hadir', s: EXCEL_STYLES.HEADER_EMERALD },
       ...dynamicHeaders,
     ];
@@ -582,6 +604,7 @@ export function exportLaporanPresensiXlsx({
       const unit = p.unit_kerja || p.unit || '-';
       const fak = p.fakultas || '-';
       const prd = p.prodi || '-';
+      const karyawan = getKaryawanType(item);
 
       const cleanNip = String(nip || '').trim();
       const cleanKode = String(item.kode || '').trim();
@@ -638,6 +661,7 @@ export function exportLaporanPresensiXlsx({
         { v: unit, s: EXCEL_STYLES.NORMAL_LEFT },
         { v: fak, s: EXCEL_STYLES.NORMAL_LEFT },
         { v: prd, s: EXCEL_STYLES.NORMAL_LEFT },
+        { v: karyawan, s: EXCEL_STYLES.NORMAL_CENTER },
         { v: totalUpacara, s: EXCEL_STYLES.TOTAL_HADIR },
       ];
 
@@ -722,7 +746,7 @@ export function exportLaporanPresensiXlsx({
   // =========================================================================
   // TAB 2: PRESENSI REGULER EXPORT
   // =========================================================================
-  const regColWidths = [6, 20, 32, 26, 22, 22, 14, ...dates.map(() => 14)];
+  const regColWidths = [6, 20, 32, 26, 22, 22, 14, 14, ...dates.map(() => 14)];
   const regHeaders = [
     { v: 'No', s: EXCEL_STYLES.HEADER_EMERALD },
     { v: 'NIP', s: EXCEL_STYLES.HEADER_EMERALD },
@@ -730,6 +754,7 @@ export function exportLaporanPresensiXlsx({
     { v: 'Unit Kerja', s: EXCEL_STYLES.HEADER_EMERALD },
     { v: 'Fakultas', s: EXCEL_STYLES.HEADER_EMERALD },
     { v: 'Prodi', s: EXCEL_STYLES.HEADER_EMERALD },
+    { v: 'Karyawan', s: EXCEL_STYLES.HEADER_EMERALD },
     { v: 'Total Hadir', s: EXCEL_STYLES.HEADER_EMERALD },
   ];
 
@@ -754,6 +779,7 @@ export function exportLaporanPresensiXlsx({
     const unit = p.unit_kerja || p.unit || '-';
     const fak = p.fakultas || '-';
     const prd = p.prodi || '-';
+    const karyawan = getKaryawanType(item);
     const records = item.records || [];
 
     const totalHadir = records.filter((r) => r.type === 'absen' && (r.info?.masuk || r.info?.keluar)).length;
@@ -765,6 +791,7 @@ export function exportLaporanPresensiXlsx({
       { v: unit, s: EXCEL_STYLES.NORMAL_LEFT },
       { v: fak, s: EXCEL_STYLES.NORMAL_LEFT },
       { v: prd, s: EXCEL_STYLES.NORMAL_LEFT },
+      { v: karyawan, s: EXCEL_STYLES.NORMAL_CENTER },
       { v: totalHadir, s: EXCEL_STYLES.TOTAL_HADIR },
     ];
 

@@ -293,3 +293,46 @@ func TestUpacaraRecordMappingAndCreatedAt(t *testing.T) {
 		t.Fatalf("Expected rec.Info.tanggal '%s', got '%v'", createdStr, rec.Info["tanggal"])
 	}
 }
+
+func TestResolveEmployeeUserType(t *testing.T) {
+	tp0 := "0"
+	tp1 := "1"
+
+	cases := []struct {
+		name string
+		emp  accountDomain.Pegawai
+		key  string
+		want string
+	}{
+		{
+			name: "Tendik with NITK in nidn_nitk stays pegawai",
+			emp:  accountDomain.Pegawai{Nip: "21215112426", Nidn: "7700026723", TypePegawai: &tp0},
+			key:  "21215112426",
+			want: "pegawai",
+		},
+		{
+			name: "Dosen without NIDN stays dosen via type_pegawai=1",
+			emp:  accountDomain.Pegawai{Nip: "10715024651", Nidn: "", TypePegawai: &tp1},
+			key:  "10715024651",
+			want: "dosen",
+		},
+		{
+			name: "NULL type_pegawai with NIDN falls back to dosen",
+			emp:  accountDomain.Pegawai{Nip: "102260676971", Nidn: "0420067603"},
+			key:  "102260676971",
+			want: "dosen",
+		},
+		{
+			name: "NULL type_pegawai without NIDN falls back to pegawai",
+			emp:  accountDomain.Pegawai{Nip: "405261001241", Nidn: ""},
+			key:  "405261001241",
+			want: "pegawai",
+		},
+	}
+
+	for _, tc := range cases {
+		if got := resolveEmployeeUserType(tc.emp, tc.key); got != tc.want {
+			t.Fatalf("%s: expected %q, got %q", tc.name, tc.want, got)
+		}
+	}
+}

@@ -68,6 +68,7 @@ type simpegDetail struct {
 	Nuptk        *string `gorm:"column:nuptk"`
 	Nama         *string `gorm:"column:nama"`
 	Email        *string `gorm:"column:email"`
+	TypePegawai  *string `gorm:"column:type_pegawai"`
 	NamaUnit     *string `gorm:"column:nama_unit"`
 	NamaFakultas *string `gorm:"column:nama_fakultas"`
 	NamaProdi    *string `gorm:"column:nama_prodi"`
@@ -126,7 +127,7 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 	if dbSimpeg != nil {
 		err := dbSimpeg.WithContext(ctx).
 			Table(tableName).
-			Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, u.nama_unit").
+			Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, p.type_pegawai, u.nama_unit").
 			Joins("LEFT JOIN "+ppTable+" ON pp.pegawai_id = p.id AND pp.deleted_at IS NULL").
 			Joins("LEFT JOIN "+uTable+" ON u.kode_unit = pp.kode_unit").
 			Where("p.nip IN (?) OR p.nidn_nitk IN (?) OR p.nuptk IN (?)", keys, keys, keys).
@@ -136,7 +137,7 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 		if err != nil || len(details) == 0 {
 			_ = dbSimpeg.WithContext(ctx).
 				Table(tableName).
-				Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, '' as nama_unit").
+				Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, p.type_pegawai, '' as nama_unit").
 				Where("p.nip IN (?) OR p.nidn_nitk IN (?) OR p.nuptk IN (?)", keys, keys, keys).
 				Scan(&details).Error
 		}
@@ -225,6 +226,9 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 				if (existing.Nuptk == nil || *existing.Nuptk == "") && d.Nuptk != nil && *d.Nuptk != "" {
 					existing.Nuptk = d.Nuptk
 				}
+				if (existing.TypePegawai == nil || strings.TrimSpace(*existing.TypePegawai) == "") && d.TypePegawai != nil && strings.TrimSpace(*d.TypePegawai) != "" {
+					existing.TypePegawai = d.TypePegawai
+				}
 				detailByIdentifier[k] = existing
 			}
 		}
@@ -296,6 +300,10 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 				emp.UnitKerja = &uStr
 				emp.Unit = &uStr
 			}
+			if matched.TypePegawai != nil && strings.TrimSpace(*matched.TypePegawai) != "" {
+				tp := strings.TrimSpace(*matched.TypePegawai)
+				emp.TypePegawai = &tp
+			}
 		}
 
 		// Check SIMAK dosen for Fakultas & Prodi
@@ -312,6 +320,10 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 		}
 
 		if foundDosen {
+			if emp.TypePegawai == nil || strings.TrimSpace(*emp.TypePegawai) == "" {
+				tp := "1"
+				emp.TypePegawai = &tp
+			}
 			if emp.Nama == "" && strings.TrimSpace(matchedDosen.NamaDosen) != "" {
 				emp.Nama = strings.TrimSpace(matchedDosen.NamaDosen)
 			}
@@ -353,6 +365,7 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 		var nidnStr, nipStr, namaStr string
 		var uStr *string
 		var email *string
+		var typePegawai *string
 		if d, ok := detailByIdentifier[reqKey]; ok {
 			if d.Nidn != nil {
 				nidnStr = strings.TrimSpace(*d.Nidn)
@@ -370,24 +383,33 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 				s := strings.TrimSpace(*d.NamaUnit)
 				uStr = &s
 			}
+			if d.TypePegawai != nil && strings.TrimSpace(*d.TypePegawai) != "" {
+				tp := strings.TrimSpace(*d.TypePegawai)
+				typePegawai = &tp
+			}
 		} else {
 			nipStr = reqKey
 		}
 
 		newEmp := accountDomain.Pegawai{
-			Nip:       nipStr,
-			Nidn:      nidnStr,
-			Nama:      namaStr,
-			Email:     email,
-			UnitKerja: uStr,
-			Unit:      uStr,
-			Fakultas:  &emptyStr,
-			Prodi:     &emptyStr,
+			Nip:         nipStr,
+			Nidn:        nidnStr,
+			Nama:        namaStr,
+			Email:       email,
+			UnitKerja:   uStr,
+			Unit:        uStr,
+			Fakultas:    &emptyStr,
+			Prodi:       &emptyStr,
+			TypePegawai: typePegawai,
 		}
 
 		for _, ck := range []string{nidnStr, nipStr, reqKey} {
 			if ck != "" {
 				if dos, ok := dosenByNidn[ck]; ok {
+					if newEmp.TypePegawai == nil || strings.TrimSpace(*newEmp.TypePegawai) == "" {
+						tp := "1"
+						newEmp.TypePegawai = &tp
+					}
 					if newEmp.Nama == "" && strings.TrimSpace(dos.NamaDosen) != "" {
 						newEmp.Nama = strings.TrimSpace(dos.NamaDosen)
 					}
@@ -432,7 +454,7 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 				var singleDetail simpegDetail
 				if dbSimpeg != nil {
 					_ = dbSimpeg.WithContext(ctx).Table(tableName).
-						Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, u.nama_unit").
+						Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, p.type_pegawai, u.nama_unit").
 						Joins("LEFT JOIN "+ppTable+" ON pp.pegawai_id = p.id AND pp.deleted_at IS NULL").
 						Joins("LEFT JOIN "+uTable+" ON u.kode_unit = pp.kode_unit").
 						Where("p.nip = ? OR p.nidn_nitk = ? OR p.nuptk = ? OR p.nip LIKE ? OR p.nidn_nitk LIKE ? OR p.nuptk LIKE ?",
@@ -443,7 +465,7 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 
 					if singleDetail.Nama == nil || strings.TrimSpace(*singleDetail.Nama) == "" {
 						_ = dbSimpeg.WithContext(ctx).Table(tableName).
-							Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, '' as nama_unit").
+							Select("p.id, p.nip, p.nidn_nitk, p.nuptk, p.nama, p.email, p.type_pegawai, '' as nama_unit").
 							Where("p.nip = ? OR p.nidn_nitk = ? OR p.nuptk = ? OR p.nip LIKE ? OR p.nidn_nitk LIKE ? OR p.nuptk LIKE ?",
 								searchTarget, searchTarget, searchTarget,
 								"%"+searchTarget+"%", "%"+searchTarget+"%", "%"+searchTarget+"%").
@@ -463,8 +485,10 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 					if dos.NamaDosen != "" {
 						namaD := strings.TrimSpace(dos.NamaDosen)
 						nidnD := strings.TrimSpace(dos.Nidn)
+						tpDosen := "1"
 						singleDetail.Nama = &namaD
 						singleDetail.Nidn = &nidnD
+						singleDetail.TypePegawai = &tpDosen
 						if dos.NamaFakultas != nil {
 							fStr := strings.TrimSpace(*dos.NamaFakultas)
 							emp.Fakultas = &fStr
@@ -483,6 +507,10 @@ func (r *ReportRepository) enrichPegawaiFromSimpeg(ctx context.Context, empMap m
 					}
 					if singleDetail.Nidn != nil && strings.TrimSpace(*singleDetail.Nidn) != "" {
 						emp.Nidn = strings.TrimSpace(*singleDetail.Nidn)
+					}
+					if singleDetail.TypePegawai != nil && strings.TrimSpace(*singleDetail.TypePegawai) != "" {
+						tp := strings.TrimSpace(*singleDetail.TypePegawai)
+						emp.TypePegawai = &tp
 					}
 					if emp.Email == nil {
 						emp.Email = singleDetail.Email
@@ -843,6 +871,25 @@ func (r *ReportRepository) GetAllLaporanAbsen(ctx context.Context, tanggalMulai 
 			"list_data": rekapsV2,
 		},
 	}, nil
+}
+
+// resolveEmployeeUserType distinguishes dosen vs tendik ("pegawai") using pegawais.type_pegawai (1=dosen, 0=tendik) first, then NIDN fallback.
+func resolveEmployeeUserType(p accountDomain.Pegawai, cleanKey string) string {
+	if p.TypePegawai != nil {
+		switch strings.TrimSpace(*p.TypePegawai) {
+		case "1":
+			return "dosen"
+		case "0":
+			return "pegawai"
+		}
+	}
+	if strings.TrimSpace(p.Nidn) != "" {
+		return "dosen"
+	}
+	if strings.TrimSpace(p.Nip) != "" || strings.TrimSpace(cleanKey) != "" {
+		return "pegawai"
+	}
+	return "NA"
 }
 
 func (r *ReportRepository) GetLaporanMergedParallel(ctx context.Context, tanggalMulai string, tanggalAkhir string, nip string, nidn string, userType string) ([]domain.LaporanPenggunaMerged, error) {
@@ -1215,21 +1262,19 @@ func (r *ReportRepository) GetLaporanMergedParallel(ctx context.Context, tanggal
 
 	for k, p := range empMap {
 		kode := "NA"
-		userTypeVal := "NA"
 		cleanNidn := strings.TrimSpace(p.Nidn)
 		cleanNip := strings.TrimSpace(p.Nip)
 		cleanKey := strings.TrimSpace(k)
 
 		if cleanNidn != "" {
 			kode = cleanNidn
-			userTypeVal = "dosen"
 		} else if cleanNip != "" {
 			kode = cleanNip
-			userTypeVal = "pegawai"
 		} else if cleanKey != "" {
 			kode = cleanKey
-			userTypeVal = "pegawai"
 		}
+
+		userTypeVal := resolveEmployeeUserType(p, cleanKey)
 
 		if userType != "" && !strings.EqualFold(userType, userTypeVal) {
 			continue
@@ -1296,6 +1341,10 @@ func (r *ReportRepository) GetLaporanMergedParallel(ctx context.Context, tanggal
 				}
 				if (existingEmp.Prodi == nil || *existingEmp.Prodi == "") && p.Prodi != nil && *p.Prodi != "" {
 					existingEmp.Prodi = p.Prodi
+				}
+				if (existingEmp.TypePegawai == nil || *existingEmp.TypePegawai == "") && p.TypePegawai != nil && *p.TypePegawai != "" {
+					existingEmp.TypePegawai = p.TypePegawai
+					results[idx].Type = resolveEmployeeUserType(existingEmp, kode)
 				}
 				results[idx].Pengguna = existingEmp
 			}
