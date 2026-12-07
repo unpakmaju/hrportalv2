@@ -449,24 +449,27 @@ function extractCeremonyTime(record) {
 }
 
 /**
- * Resolves employee category ('Dosen' or 'Tendik') from pegawais.type_pegawai (1=Dosen, 0=Tendik),
- * falling back to item.type ('dosen'/'pegawai') and NIDN/Prodi when older API responses omit type_pegawai.
+ * Resolves employee category ('Dosen', 'Tendik', or 'Tendik Kontrak') from pegawais.type_pegawai (1=Dosen, 0=Tendik),
+ * distinguishing Tendik Kontrak by NIP starting with '4', with fallback to item.type and NIDN/Prodi.
  */
 export function getKaryawanType(item) {
   const p = item?.pengguna || {};
+  const nip = String(p.nip || item?.kode || '').trim();
+  const tendikLabel = nip.startsWith('4') ? 'Tendik Kontrak' : 'Tendik';
+
   const tp = p.type_pegawai !== undefined && p.type_pegawai !== null ? String(p.type_pegawai).trim() : '';
   if (tp === '1') return 'Dosen';
-  if (tp === '0') return 'Tendik';
+  if (tp === '0') return tendikLabel;
 
   const rawType = String(item?.type || p.type || '').trim().toLowerCase();
   if (rawType === 'dosen') return 'Dosen';
-  if (rawType === 'tendik' || rawType === 'pegawai') return 'Tendik';
+  if (rawType === 'tendik' || rawType === 'pegawai') return tendikLabel;
 
   const nidn = String(p.nidn || '').trim();
   if (nidn && nidn !== '-' && nidn !== '0') return 'Dosen';
   const prd = String(p.prodi || '').trim();
   if (prd && prd !== '-') return 'Dosen';
-  return 'Tendik';
+  return tendikLabel;
 }
 
 /**
@@ -576,7 +579,7 @@ export function exportLaporanPresensiXlsx({
       c.isRoutine ? 12 : Math.max(16, Math.min(32, String(c.shortLabel || '').length + 10))
     );
 
-    const upacaraColWidths = [6, 20, 32, 26, 22, 22, 14, 14, ...dynamicColWidths];
+    const upacaraColWidths = [6, 20, 32, 26, 22, 22, 18, 14, ...dynamicColWidths];
 
     const dynamicHeaders = ceremonyCols.map((c) => ({
       v: c.isRoutine ? `${c.shortLabel} (${c.subLabel || selectedYear})` : `${c.shortLabel} (${c.subLabel || c.tanggal})`,
@@ -746,7 +749,7 @@ export function exportLaporanPresensiXlsx({
   // =========================================================================
   // TAB 2: PRESENSI REGULER EXPORT
   // =========================================================================
-  const regColWidths = [6, 20, 32, 26, 22, 22, 14, 14, ...dates.map(() => 14)];
+  const regColWidths = [6, 20, 32, 26, 22, 22, 18, 14, ...dates.map(() => 14)];
   const regHeaders = [
     { v: 'No', s: EXCEL_STYLES.HEADER_EMERALD },
     { v: 'NIP', s: EXCEL_STYLES.HEADER_EMERALD },
