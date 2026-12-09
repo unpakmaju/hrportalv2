@@ -17,9 +17,9 @@ func registerPayrollRoutes(group fiber.Router) {
 		nip := strings.TrimSpace(c.Query("nip"))
 		if nip == "" {
 			nip = strings.TrimSpace(c.FormValue("nip"))
-		}
-		if nip == "" {
-			nip = strings.TrimSpace(c.FormValue("sid"))
+			if nip == "" || nip == "0" || strings.Trim(nip, "-") == "" {
+				nip = strings.TrimSpace(c.FormValue("sid"))
+			}
 		}
 
 		query := &GetSlipGaji.GetSlipGajiQuery{

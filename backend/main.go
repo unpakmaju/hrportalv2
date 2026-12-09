@@ -316,7 +316,7 @@ func main() {
 	})
 
 	mustStart("Payroll Module", func() error {
-		return payrollInfrastructure.RegisterModulePayroll(db, dbSimpeg)
+		return payrollInfrastructure.RegisterModulePayroll(db, dbSimpeg, dbSimpegNew)
 	})
 
 	if len(startupErrors) > 0 {

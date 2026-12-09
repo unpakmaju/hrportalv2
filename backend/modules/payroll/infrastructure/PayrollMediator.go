@@ -9,8 +9,8 @@ import (
 	"gorm.io/gorm"
 )
 
-func RegisterModulePayroll(db *gorm.DB, dbSimpeg *gorm.DB) error {
-	repo := NewPayrollRepository(db, dbSimpeg)
+func RegisterModulePayroll(db *gorm.DB, dbSimpeg *gorm.DB, dbSimpegNew *gorm.DB) error {
+	repo := NewPayrollRepository(db, dbSimpeg, dbSimpegNew)
 
 	err := mediatr.RegisterRequestHandler[*GetSlipGaji.GetSlipGajiQuery, common.ResultValue[*domain.SlipGaji]](
 		GetSlipGaji.NewGetSlipGajiQueryHandler(repo),
