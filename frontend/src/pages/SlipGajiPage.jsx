@@ -511,6 +511,9 @@ export const SlipGajiPage = () => {
   const { showToast } = useToast();
 
   const isSdmRole = isSdm || userRole === 'sdm' || userRole === 'adm_sdm';
+  const isDebugPayrollUser =
+    (user?.email || '').trim().toLowerCase() === 'adamf213@unpak.ac.id';
+  const canUseDebugPayroll = isSdmRole && isDebugPayrollUser;
 
   const currentMonthNum = new Date().getMonth() + 1;
   const currentYearNum = new Date().getFullYear();
@@ -548,7 +551,7 @@ export const SlipGajiPage = () => {
       const targetSid = (overrideSid !== undefined ? overrideSid : nomorPegawai).trim();
       let endpoint = `/api/v2/payroll?bulan=${selectedMonth}&tahun=${selectedYear}`;
 
-      if (isSdmRole) {
+      if (canUseDebugPayroll) {
         if (!targetSid) {
           setPayrollData(null);
           setStatusMessage('Masukkan nomor pegawai terlebih dahulu.');
@@ -586,7 +589,7 @@ export const SlipGajiPage = () => {
 
   useEffect(() => {
     fetchPayroll();
-  }, [selectedMonth, selectedYear, isSdmRole]);
+  }, [selectedMonth, selectedYear, canUseDebugPayroll]);
 
   const handleFilterSubmit = (e) => {
     e.preventDefault();
@@ -601,7 +604,7 @@ export const SlipGajiPage = () => {
   };
 
   const isViewingDifferentEmployee =
-    isSdmRole &&
+    canUseDebugPayroll &&
     nomorPegawai.trim() !== '' &&
     nomorPegawai.trim() !== (user?.nip || user?.username || '');
 
@@ -621,7 +624,7 @@ export const SlipGajiPage = () => {
         aria-busy={loading}
         style={{
           width: '100%',
-          maxWidth: isSdmRole ? '860px' : '680px',
+          maxWidth: canUseDebugPayroll ? '860px' : '680px',
           padding: '20px 24px',
           background: '#ffffff',
           display: 'flex',
@@ -632,7 +635,7 @@ export const SlipGajiPage = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          {isSdmRole && (
+          {canUseDebugPayroll && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <label
                 htmlFor="slip-gaji-nomor-pegawai"
