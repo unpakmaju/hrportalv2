@@ -146,6 +146,7 @@ func ModuleAttendance(app *fiber.App) {
 						AbsenMasuk:  masukStr,
 						AbsenKeluar: keluarStr,
 					})
+					pushAttendanceGPSToSSO(msg.Nip, msg.Nidn, msg.Latitude, msg.Longitude, "")
 				}
 			case "check_out":
 				cmd := CheckOut.CheckOutCommand{
@@ -309,6 +310,9 @@ func ModuleAttendance(app *fiber.App) {
 					AbsenMasuk: masukStr,
 				})
 			}
+
+			// Async fire-and-forget push of check-in GPS to SSO geo-location-service (Redis)
+			pushAttendanceGPSToSSO(nip, nidn, lat, lon, ip)
 
 			return c.JSON(res.Value)
 		})
