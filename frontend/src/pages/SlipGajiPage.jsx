@@ -507,16 +507,22 @@ export const SlipGajiAdapter = ({
 };
 
 export const SlipGajiPage = () => {
-  const { user } = useAuth();
+  const { user, userRole, isSdm } = useAuth();
   const { showToast } = useToast();
+
+  const isSdmRole = isSdm || userRole === 'sdm' || userRole === 'adm_sdm';
 
   const currentMonthNum = new Date().getMonth() + 1;
   const currentYearNum = new Date().getFullYear();
 
+  const [nomorPegawai, setNomorPegawai] = useState(
+    () => user?.nip || user?.username || ''
+  );
   const [selectedMonth, setSelectedMonth] = useState(currentMonthNum);
   const [selectedYear, setSelectedYear] = useState(currentYearNum);
   const [loading, setLoading] = useState(true);
   const [payrollData, setPayrollData] = useState(null);
+  const [statusMessage, setStatusMessage] = useState('');
 
   const monthNames = [
     { value: 1, label: 'Januari' },
@@ -535,10 +541,29 @@ export const SlipGajiPage = () => {
 
   const yearsList = Array.from({ length: currentYearNum - 2000 + 1 }, (_, i) => currentYearNum - i);
 
-  const fetchPayroll = async () => {
+  const fetchPayroll = async (overrideSid) => {
     setLoading(true);
+    setStatusMessage('');
     try {
-      const res = await apiClient.get(`/api/v2/payroll?bulan=${selectedMonth}&tahun=${selectedYear}`);
+      const targetSid = (overrideSid !== undefined ? overrideSid : nomorPegawai).trim();
+      let endpoint = `/api/v2/payroll?bulan=${selectedMonth}&tahun=${selectedYear}`;
+
+      if (isSdmRole) {
+        if (!targetSid) {
+          setPayrollData(null);
+          setStatusMessage('Masukkan nomor pegawai terlebih dahulu.');
+          return;
+        }
+        endpoint = `/api/v2/payroll/debug?bulan=${selectedMonth}&tahun=${selectedYear}&sid=${encodeURIComponent(targetSid)}`;
+      }
+
+      const res = await apiClient.get(endpoint);
+      if (res && res.status === 'fail') {
+        setPayrollData(null);
+        setStatusMessage(res.message || 'Slip gaji tidak ditemukan.');
+        return;
+      }
+
       let data = null;
       if (res && res.data) {
         data = Array.isArray(res.data) ? res.data[0] : res.data;
@@ -546,11 +571,14 @@ export const SlipGajiPage = () => {
         data = res;
       }
 
-      if (data) {
-        setPayrollData(data);
+      setPayrollData(data || null);
+      if (!data) {
+        setStatusMessage('Slip gaji tidak ditemukan untuk periode ini.');
       }
     } catch (err) {
       console.warn('Backend /api/v2/payroll note:', err);
+      setPayrollData(null);
+      setStatusMessage(err?.message || 'Gagal memuat slip gaji.');
     } finally {
       setLoading(false);
     }
@@ -558,7 +586,12 @@ export const SlipGajiPage = () => {
 
   useEffect(() => {
     fetchPayroll();
-  }, [selectedMonth, selectedYear]);
+  }, [selectedMonth, selectedYear, isSdmRole]);
+
+  const handleFilterSubmit = (e) => {
+    e.preventDefault();
+    fetchPayroll();
+  };
 
   const selectedMonthName = monthNames.find((m) => m.value === selectedMonth)?.label || 'Januari';
 
@@ -567,21 +600,28 @@ export const SlipGajiPage = () => {
     if (showToast) showToast('Mencetak Slip Gaji Resmi UNPAK...', 'info');
   };
 
+  const isViewingDifferentEmployee =
+    isSdmRole &&
+    nomorPegawai.trim() !== '' &&
+    nomorPegawai.trim() !== (user?.nip || user?.username || '');
+
   const payloadWithFallback = {
     bulan: selectedMonthName,
     tahun: selectedYear,
-    nama: user?.name,
+    nama: isViewingDifferentEmployee ? '' : user?.name,
     ...payrollData
   };
 
   return (
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px', alignItems: 'center', width: '100%' }}>
       {/* Header Action Controls */}
-      <div
+      <form
+        onSubmit={handleFilterSubmit}
         className="bm-card no-print"
+        aria-busy={loading}
         style={{
           width: '100%',
-          maxWidth: '680px',
+          maxWidth: isSdmRole ? '860px' : '680px',
           padding: '20px 24px',
           background: '#ffffff',
           display: 'flex',
@@ -591,34 +631,73 @@ export const SlipGajiPage = () => {
           gap: '14px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#475569' }}>Periode:</span>
-          <select
-            className="bm-input"
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(Number(e.target.value))}
-            style={{ width: '130px', height: '38px', fontSize: '0.85rem' }}
-          >
-            {monthNames.map((m) => (
-              <option key={m.value} value={m.value}>{m.label}</option>
-            ))}
-          </select>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+          {isSdmRole && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <label
+                htmlFor="slip-gaji-nomor-pegawai"
+                style={{ fontSize: '0.85rem', fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}
+              >
+                Nomor Pegawai:
+              </label>
+              <input
+                id="slip-gaji-nomor-pegawai"
+                name="sid"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="search"
+                placeholder="NIP / NIDN"
+                className="bm-input"
+                value={nomorPegawai}
+                onChange={(e) => setNomorPegawai(e.target.value)}
+                style={{ width: '185px', height: '38px', fontSize: '0.85rem' }}
+              />
+            </div>
+          )}
 
-          <select
-            className="bm-input"
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(Number(e.target.value))}
-            style={{ width: '95px', height: '38px', fontSize: '0.85rem' }}
-          >
-            {yearsList.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <label
+              htmlFor="slip-gaji-bulan"
+              style={{ fontSize: '0.85rem', fontWeight: 700, color: '#475569' }}
+            >
+              Periode:
+            </label>
+            <select
+              id="slip-gaji-bulan"
+              name="bulan"
+              className="bm-input"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(Number(e.target.value))}
+              style={{ width: '130px', height: '38px', fontSize: '0.85rem' }}
+            >
+              {monthNames.map((m) => (
+                <option key={m.value} value={m.value}>{m.label}</option>
+              ))}
+            </select>
+
+            <select
+              id="slip-gaji-tahun"
+              name="tahun"
+              aria-label="Tahun"
+              className="bm-input"
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              style={{ width: '95px', height: '38px', fontSize: '0.85rem' }}
+            >
+              {yearsList.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
-            onClick={fetchPayroll}
+            type="submit"
             className="bm-btn-outline"
             style={{ height: '38px', padding: '0 14px' }}
             title="Refresh Data Backend"
@@ -628,6 +707,7 @@ export const SlipGajiPage = () => {
           </button>
 
           <button
+            type="button"
             onClick={handlePrint}
             className="bm-btn-emerald"
             style={{ height: '38px', padding: '0 18px', background: '#0f172a' }}
@@ -636,7 +716,25 @@ export const SlipGajiPage = () => {
             <span>Cetak / PDF</span>
           </button>
         </div>
-      </div>
+
+        {statusMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              width: '100%',
+              fontSize: '0.82rem',
+              color: '#991b1b',
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              borderRadius: '8px',
+              padding: '8px 12px',
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
+      </form>
 
       {/* Slip Gaji Output Paper Document Container */}
       <div

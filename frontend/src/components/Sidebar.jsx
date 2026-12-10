@@ -27,6 +27,9 @@ export const Sidebar = ({
   const { user, userRole, logout, isSdm, isBaum } = useAuth();
   const isAdminRole =
     isSdm || isBaum || userRole === "sdm" || userRole === "adm_sdm" || userRole === "baum";
+  const isDebugPayrollUser =
+    (user?.email || "").trim().toLowerCase() === "adamf213@unpak.ac.id";
+  const canAccessSlipGaji = !isAdminRole || isDebugPayrollUser;
 
   return (
     <>
@@ -233,7 +236,7 @@ export const Sidebar = ({
               {!isCollapsed && <span>Pengajuan SPPD</span>}
             </button>
 
-            {!isAdminRole &&
+            {canAccessSlipGaji &&
             (
               <button
                 onClick={() => {
