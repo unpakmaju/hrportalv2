@@ -27,6 +27,10 @@ func ModuleAttendance(app *fiber.App) {
 	app.Get("/ws/attendance", websocket.New(func(c *websocket.Conn) {
 		nip := c.Query("nip")
 		nidn := c.Query("nidn")
+		wsToken := strings.TrimSpace(c.Query("token"))
+		if wsToken == "" {
+			wsToken = strings.TrimSpace(c.Headers("Authorization"))
+		}
 		if nip == "" && nidn == "" {
 			return
 		}
@@ -146,7 +150,7 @@ func ModuleAttendance(app *fiber.App) {
 						AbsenMasuk:  masukStr,
 						AbsenKeluar: keluarStr,
 					})
-					pushAttendanceGPSToSSO(msg.Nip, msg.Nidn, msg.Latitude, msg.Longitude, "")
+					pushAttendanceGPSToSSO(wsToken, msg.Nip, msg.Nidn, msg.Latitude, msg.Longitude, "")
 				}
 			case "check_out":
 				cmd := CheckOut.CheckOutCommand{
@@ -312,7 +316,11 @@ func ModuleAttendance(app *fiber.App) {
 			}
 
 			// Async fire-and-forget push of check-in GPS to SSO geo-location-service (Redis)
-			pushAttendanceGPSToSSO(nip, nidn, lat, lon, ip)
+			authToken := strings.TrimSpace(c.Get("Authorization"))
+			if authToken == "" {
+				authToken = strings.TrimSpace(c.FormValue("token"))
+			}
+			pushAttendanceGPSToSSO(authToken, nip, nidn, lat, lon, ip)
 
 			return c.JSON(res.Value)
 		})
