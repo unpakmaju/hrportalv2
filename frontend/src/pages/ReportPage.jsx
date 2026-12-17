@@ -40,6 +40,11 @@ const BULAN_LIST = [
   { value: 12, name: 'Desember', short: 'Des' },
 ];
 
+const UPACARA_BULAN_OPTIONS = BULAN_LIST.map((b) => ({
+  value: b.value,
+  label: b.name,
+}));
+
 const currentYearNum = new Date().getFullYear();
 const TAHUN_LIST = Array.from({ length: Math.max(1, currentYearNum - 2000 + 1) }, (_, i) => 2000 + i);
 
@@ -101,6 +106,7 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
   const [selectedFakultas, setSelectedFakultas] = useState(null);
   const [selectedProdi, setSelectedProdi] = useState(null);
   const [selectedUnit, setSelectedUnit] = useState(null);
+  const [selectedUpacaraMonth, setSelectedUpacaraMonth] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Master Data Lists
@@ -598,11 +604,23 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
     return allCols;
   }, [selectedYear, masterUpacaraList]);
 
+  const visibleCeremonyColumns = useMemo(() => {
+    if (!selectedUpacaraMonth) return ceremonyColumns;
+    const targetMonth = Number(selectedUpacaraMonth);
+    return ceremonyColumns.filter((col) => Number(col.month) === targetMonth);
+  }, [ceremonyColumns, selectedUpacaraMonth]);
+
+  const selectedUpacaraMonthName = selectedUpacaraMonth
+    ? (BULAN_LIST.find((b) => b.value === Number(selectedUpacaraMonth))?.name || '')
+    : '';
+
   const handleExportExcel = () => {
     try {
       setIsExporting(true);
       const dates = getDatesList();
-      const monthName = BULAN_LIST.find((b) => b.value === selectedMonth)?.name || selectedMonth;
+      const monthName = mainReportTab === 'upacara'
+        ? selectedUpacaraMonthName
+        : (BULAN_LIST.find((b) => b.value === selectedMonth)?.name || selectedMonth);
 
       const filename = exportLaporanPresensiXlsx({
         employees: filteredEmployees,
@@ -614,7 +632,7 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
         mainReportTab,
         ceremonyList,
         monthList: BULAN_LIST,
-        masterUpacaraList: ceremonyColumns,
+        masterUpacaraList: visibleCeremonyColumns,
         formatJamAbsen,
         formatJamMasuk,
         monthName,
@@ -778,7 +796,7 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
         </div>
 
         {/* Row 2: SEARCHABLE SELECT FOR FAKULTAS, PRODI, AND UNIT KERJA (FROM BACKEND MASTERDATA ENDPOINTS: /api/masterdata/unit & master_units) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${mainReportTab === 'upacara' ? '180px' : '220px'}, 1fr))`, gap: '14px', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
           {/* FAKULTAS SEARCHABLE SELECT */}
           <div>
             <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#111827', marginBottom: '6px' }}>
@@ -820,6 +838,22 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
               searchPlaceholder="Cari Unit Kerja (master_units)..."
             />
           </div>
+
+          {/* BULAN SEARCHABLE SELECT (KHUSUS TAB PRESENSI UPACARA) */}
+          {mainReportTab === 'upacara' && (
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#111827', marginBottom: '6px' }}>
+                Bulan
+              </label>
+              <SearchableSelect
+                options={UPACARA_BULAN_OPTIONS}
+                value={selectedUpacaraMonth}
+                onChange={(val) => { setSelectedUpacaraMonth(val); setCurrentPage(1); }}
+                placeholder="Semua Bulan"
+                searchPlaceholder="Cari Bulan..."
+              />
+            </div>
+          )}
 
           {/* PENCARIAN PEGAWAI INPUT */}
           <div>
@@ -1009,7 +1043,7 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
         /* Presensi Upacara Matrix */
         <div className="bm-card" style={{ padding: '24px' }}>
           <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8rem', minWidth: '1150px' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8rem', minWidth: visibleCeremonyColumns.length > 4 ? '1150px' : '780px' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid #e5e7eb', background: '#f8fafc', color: '#475569' }}>
                   <th style={{ width: '45px', padding: '12px', textAlign: 'center', position: 'sticky', left: 0, zIndex: 10, background: '#f8fafc' }}>
@@ -1022,7 +1056,7 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
                   <th style={{ minWidth: '160px', padding: '12px' }}>FAKULTAS &amp; PRODI</th>
                   <th style={{ width: '85px', padding: '12px', textAlign: 'center', color: '#d97706' }}>TOTAL HADIR</th>
 
-                  {ceremonyColumns.map((col) => {
+                  {visibleCeremonyColumns.map((col) => {
                     const isMaster = !col.isRoutine;
                     return (
                       <th
@@ -1069,13 +1103,13 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={5 + ceremonyColumns.length} style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
-                      Memuat matriks presensi upacara tahun {selectedYear}...
+                    <td colSpan={5 + visibleCeremonyColumns.length} style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
+                      Memuat matriks presensi upacara {selectedUpacaraMonthName ? `bulan ${selectedUpacaraMonthName} ` : ''}tahun {selectedYear}...
                     </td>
                   </tr>
                 ) : paginatedEmployees.length === 0 ? (
                   <tr>
-                    <td colSpan={5 + ceremonyColumns.length} style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
+                    <td colSpan={5 + visibleCeremonyColumns.length} style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
                       Tidak ada data presensi upacara pada kriteria filter terpilih.
                     </td>
                   </tr>
@@ -1116,8 +1150,8 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
 
                     const empRecordUpacaras = (item.records || []).filter((r) => r.type === 'upacara');
 
-                    // Calculate total hadir across all ceremony columns
-                    const totalHadir = ceremonyColumns.filter((col) => {
+                    // Calculate total hadir across visible ceremony columns
+                    const totalHadir = visibleCeremonyColumns.filter((col) => {
                       const colDate = col.tanggal;
                       const exact = empCeremonies.some((c) => String(c.tanggal || c.created_at || '').substring(0, 10) === colDate) ||
                         empRecordUpacaras.some((r) => String(r.tanggal || '').substring(0, 10) === colDate);
@@ -1159,7 +1193,7 @@ export const ReportPage = ({ globalPeriodType = 'cutoff', onPeriodTypeChange }) 
                           </span>
                         </td>
 
-                        {ceremonyColumns.map((col) => {
+                        {visibleCeremonyColumns.map((col) => {
                           const colDate = col.tanggal;
 
                           // 1. Exact date match: find in both empRecordUpacaras and empCeremonies

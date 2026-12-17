@@ -738,9 +738,11 @@ export function exportLaporanPresensiXlsx({
       upacaraRows.push(rowCells);
     });
 
-    const filename = `Laporan_Presensi_Upacara_${selectedYear}.xlsx`;
+    const monthSuffix = monthName ? `_${monthName}` : '';
+    const filename = `Laporan_Presensi_Upacara${monthSuffix}_${selectedYear}.xlsx`;
+    const sheetName = monthName ? `Upacara ${monthName} ${selectedYear}` : `Presensi Upacara ${selectedYear}`;
     const uint8Array = buildXlsx({
-      sheets: [{ name: `Presensi Upacara ${selectedYear}`, colWidths: upacaraColWidths, rows: upacaraRows }],
+      sheets: [{ name: sheetName, colWidths: upacaraColWidths, rows: upacaraRows }],
     });
     downloadXlsx(filename, uint8Array);
     return filename;
